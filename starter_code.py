@@ -12,6 +12,19 @@ import time
 # ============================================================================
 
 def lcs_recursive(seq1, seq2):
+    # this is the base case: if both sequences are empty, LCS length is 0
+    if len(seq1) == 0 or len(seq2) == 0:
+        return 0
+    
+    #Case 1: last characters match
+    if seq1[-1] == seq2[-1]:
+        return 1 + lcs_recursive(seq1[:-1], seq2[:-1])
+    
+    #Case 2: last characters don't match
+    else:
+        option1 = lcs_recursive(seq1[:-1], seq2)
+        option2 = lcs_recursive(seq1, seq2[:-1])
+        return max(option1, option2)
     """
     Find the length of longest common subsequence using pure recursion.
     
@@ -35,7 +48,7 @@ def lcs_recursive(seq1, seq2):
     # Hint: If last characters match, LCS length = 1 + LCS of remaining sequences
     # Hint: If last characters don't match, try removing last char from each sequence, take max
     
-    pass  # Delete this and write your code
+    #pass  # Delete this and write your code
 
 
 # ============================================================================
@@ -43,6 +56,30 @@ def lcs_recursive(seq1, seq2):
 # ============================================================================
 
 def lcs_memoization(seq1, seq2):
+    #create a cache directory to store results of subproblems
+    cache = {}
+    
+    #helper function that takes indices instead of full strings
+    def helper(i, j):
+        # i = index in seq1, j = index in seq2
+        if (i, j) in cache:
+            return cache[(i, j)]
+        
+        #base case: if either squence is empty
+        if i == 0 or j == 0:
+            return 0
+        
+        #if last characters match
+        if seq1[i-1] == seq2[j-1]:
+            result = 1 + helper(i-1, j-1)
+        else:
+            #if they do not match, test both options
+            result = max(helper(i-1, j), helper(i, j-1))
+            #store the cache
+        cache[(i, j)] = result
+        return result
+        # Start with full lenghts
+    return helper(len(seq1), len(seq2)) 
     """
     Find the length of longest common subsequence using memoization.
     
@@ -65,7 +102,7 @@ def lcs_memoization(seq1, seq2):
     # Hint: Check cache before computing, store result before returning
     # Hint: You may want to create a helper function that takes indices
     
-    pass  # Delete this and write your code
+    #pass  # Delete this and write your code
 
 
 # ============================================================================
@@ -73,6 +110,25 @@ def lcs_memoization(seq1, seq2):
 # ============================================================================
 
 def lcs_tabulation(seq1, seq2):
+    m = len(seq1)
+    n = len(seq2)
+    
+    #create a 2D table to store results of subproblems
+    table = [[0 for _ in range(n+1)] for _ in range(m+1)]
+    
+    # Step 2 : Fill the table 
+    # Start at row 1 and column 1 skipping row and column 0 they are already 0
+    for i in range(1, m + 1):
+        for j in range(1, n + 1):
+            # check for matching characters
+            if seq1[i-1] == seq2[j-1]:
+                # match add 1 to diagonal value
+                table[i][j] = 1 + table[i-1][j-1]
+            else:
+                # no match take max of left and top value
+                table[i][j] = max(table[i-1][j], table[i][j-1])
+    # Step 3: Return the last cell
+    return table[m][n]
     """
     Find the length of longest common subsequence using tabulation.
     
@@ -240,8 +296,8 @@ if __name__ == "__main__":
     
     # Uncomment these as you complete each part:
     
-    # test_small_cases()
-    # time_recursive()
-    # compare_all_approaches()
+    test_small_cases()
+    #time_recursive()
+    compare_all_approaches()
     
     print("\n⚠ Uncomment the test functions in the main block to run tests!")
